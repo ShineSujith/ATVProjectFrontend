@@ -48,6 +48,16 @@ export function GlobalContextProvider(props) {
       });
       await response.json();
     }
+
+    if (command.cmd == "SendAudio") {
+      const response = await fetch(`/api/audio/${command.newVal}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+      await response.json();
+    }
   }
 
   const context = {
