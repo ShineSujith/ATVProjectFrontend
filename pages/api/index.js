@@ -1,5 +1,4 @@
 async function handler(req, res) {
-  console.log(JSON.stringify(req.body));
   if (req.method === "POST") {
     const response = await fetch("http://localhost:8001/api/sendTextInput", {
       method: "POST",

@@ -4,7 +4,7 @@ const GlobalContext = createContext();
 export function GlobalContextProvider(props) {
   const [globals, setGlobals] = useState({
     aString: "init val",
-    queue: [],
+    video: null,
   });
 
   const ws = useRef(null);
@@ -14,14 +14,15 @@ export function GlobalContextProvider(props) {
     ws.current.onopen = () => console.log("WebSocket connected");
     ws.current.onmessage = (event) => {
       const data = JSON.parse(event.data);
+      console.log(data);
 
       if (data.type === "video_ready") {
-        const url = `http://localhost:8000/videos/${data.message}`;
+        const url = `http://localhost:8000/videos/${data.message}?t=${Date.now()}`;
         console.log(data.message);
 
         setGlobals((prev) => ({
           ...prev,
-          queue: [...prev.queue, url],
+          video: url,
         }));
       }
     };
@@ -31,13 +32,6 @@ export function GlobalContextProvider(props) {
   }, []);
 
   async function editGlobalData(command) {
-    if (command.cmd == "UpdateQueue") {
-      setGlobals((prev) => ({
-        ...prev,
-        queue: prev.queue.slice(1),
-      }));
-    }
-
     if (command.cmd == "SendText") {
       const response = await fetch("/api", {
         method: "POST",
@@ -50,6 +44,7 @@ export function GlobalContextProvider(props) {
     }
 
     if (command.cmd == "SendAudio") {
+      console.log("start endpoint called");
       const response = await fetch(`/api/audio/${command.newVal}`, {
         method: "POST",
         headers: {
